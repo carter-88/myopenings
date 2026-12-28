@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/types.ts","./src/vite-env.d.ts","./src/components/chessboard.tsx","./src/components/chesspieces.tsx","./src/components/importmodal.tsx","./src/components/settingsmodal.tsx","./src/data/repertoires.ts","./src/utils/pgnparser.ts","./src/utils/sound.ts","./src/utils/srs.ts"],"version":"5.9.3"}

@@ -1,0 +1,14 @@
+[Event "1. vs 3...Nf6?! 4.e5"]
+1. e4 e6 2. d4 d5 3. Bd3 Nf6 {Typical French move but here it's just bad.} 4. e5 Nfd7 (4... Ne4 5. Nh3! {Avoid 5.f3?? Qh4+!} Nc6 (5... h6 6. O-O {White has better development.}) 6. f3 Qh4+ 7. Kf1) 5. c3 c5 6. Ne2 Nc6 7. O-O Qb6 8. Bc2 Be7 9. a3 O-O 10. f4 f5 11. Kh1 *
+
+[Event "2. vs 3...dxe4 5...c5 6...cxd4?!"]
+1. e4 e6 2. d4 d5 3. Bd3 dxe4 4. Bxe4 Nf6 5. Bf3 {Bf3 is kind of annoying for Black because it eyeballs b7.} c5 6. Ne2 cxd4 7. Qxd4! {Going into a great endgame for White.} Qxd4 8. Nxd4 a6 (8... Bc5 9. Nb5 Na6 10. a3 O-O 11. N1c3) 9. Nd2 Nbd7 10. Nc4 Bc5 11. Nb3 Be7 12. Bf4 Nd5 13. Nd6+ Bxd6 14. Bxd6 *
+
+[Event "3. vs 3...c5 4.exd5 exd5"]
+1. e4 e6 2. d4 d5 3. Bd3 c5 {OK.} 4. exd5 exd5 5. Nf3 {We just continue developing the pieces.} Nf6 (5... c4 {Overextends the structure allowing us to later undermine it.} 6. Be2 Nf6 7. O-O Be7 8. b3! b5 9. a4!) 6. O-O Be7 {Once the bishop has moved.} 7. dxc5! Bxc5 8. Re1+ Be6 9. Bg5 O-O 10. Nbd2 {and now White plays against the IQP.} *
+
+[Event "4. vs 3...dxe4 5...c5 6...Nc6"]
+1. e4 e6 2. d4 d5 3. Bd3 dxe4 4. Bxe4 Nf6 5. Bf3 {Bf3 is kind of annoying for Black because it eyeballs b7.} c5 6. Ne2 Nc6 7. Be3 cxd4 (7... e5 {OK, but we temporarily take a pawn and also ruin their queenside.} 8. Bxc6+ bxc6 9. dxe5 Qxd1+ 10. Kxd1 Ng4 11. Nd2 Nxe5 (11... Nxe3+ 12. fxe3) 12. Re1 Be7 13. Nc3 O-O 14. Nce4 c4 15. Bc5!) 8. Nxd4 Ne5 (8... Nxd4 9. Qxd4 Qxd4 10. Bxd4 Bd6 11. Nd2 O-O 12. O-O-O {with another great endgame for White.}) 9. Nc3 a6 10. Qe2 Nxf3+ 11. Qxf3 Be7 (11... e5 12. Nde2!) 12. O-O-O *
+
+[Event "5. vs 3...dxe4 5...Nbd7"]
+1. e4 e6 2. d4 d5 3. Bd3 dxe4 4. Bxe4 Nf6 5. Bf3 Nbd7 6. Ne2 Bd6 7. O-O O-O 8. Ng3 e5 9. Nf5 exd4 10. Nxd6 cxd6 11. Qxd4 *
