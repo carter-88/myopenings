@@ -27,6 +27,7 @@ import {
   ChevronDown,
   ChevronRight,
   Search,
+  Star,
 } from 'lucide-react';
 import {
   DrillMode,
@@ -63,6 +64,7 @@ const STORAGE_THEME_KEY = 'opening-lab:theme:v1';
 const STORAGE_BOARD_SIZE_KEY = 'opening-lab:board-size:v1';
 const STORAGE_KEYBINDS_KEY = 'opening-lab:keybinds:v1';
 const STORAGE_SELECTED_LINES_KEY = 'opening-lab:selected-lines:v1';
+const STORAGE_STARRED_LINES_KEY = 'opening-lab:starred-lines:v1';
 
 type MoveOutcome = 'perfect' | 'hinted' | 'missed';
 
@@ -163,6 +165,17 @@ export default function App() {
   const [collapsedChapters, setCollapsedChapters] = useState<Record<string, boolean>>({});
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
   const [lineSearch, setLineSearch] = useState('');
+  const [showStarredOnly, setShowStarredOnly] = useState(false);
+
+  // Starred line IDs (persisted in localStorage)
+  const [starredLines, setStarredLines] = useState<Record<string, boolean>>(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_STARRED_LINES_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  });
 
   // Drill session state
   const [currentLine, setCurrentLine] = useState<OpeningLine | null>(null);
@@ -222,6 +235,17 @@ export default function App() {
       // ignore
     }
   }, [selectedLinesByRep]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        STORAGE_STARRED_LINES_KEY,
+        JSON.stringify(starredLines)
+      );
+    } catch {
+      // ignore
+    }
+  }, [starredLines]);
 
   // Persist repertoires & SRS
   useEffect(() => {
@@ -330,6 +354,11 @@ export default function App() {
     return activeRep.lines.filter((l) => selectedLineIdSet.has(l.id));
   }, [activeRep, selectedLineIdSet]);
 
+  const starredCountInRep = useMemo(() => {
+    if (!activeRep) return 0;
+    return activeRep.lines.filter((l) => Boolean(starredLines[l.id])).length;
+  }, [activeRep, starredLines]);
+
   const groupedChapters = useMemo(() => {
     if (!activeRep) return [];
     const q = lineSearch.trim().toLowerCase();
@@ -337,6 +366,7 @@ export default function App() {
     const map = new Map<string, OpeningLine[]>();
 
     for (const line of activeRep.lines) {
+      if (showStarredOnly && !starredLines[line.id]) continue;
       if (q && !line.name.toLowerCase().includes(q)) continue;
       const chapter = line.chapterName || 'Lines';
       let arr = map.get(chapter);
@@ -348,7 +378,7 @@ export default function App() {
       arr.push(line);
     }
     return groups;
-  }, [activeRep, lineSearch]);
+  }, [activeRep, lineSearch, showStarredOnly, starredLines]);
 
   // Start a specific line
   const startLine = useCallback(
@@ -694,6 +724,36 @@ export default function App() {
     [activeRep, selectedLineIdSet, setRepSelection]
   );
 
+  const toggleStarLine = useCallback((lineId: string) => {
+    setStarredLines((prev) => {
+      const next = { ...prev };
+      if (next[lineId]) {
+        delete next[lineId];
+      } else {
+        next[lineId] = true;
+      }
+      return next;
+    });
+  }, []);
+
+  const selectStarredLines = useCallback(() => {
+    if (!activeRep) return;
+    const starred = activeRep.lines.filter((l) => Boolean(starredLines[l.id]));
+    if (starred.length === 0) return;
+    setRepSelection(
+      activeRep.id,
+      starred.map((l) => l.id)
+    );
+    const next = selectNextLine(
+      starred,
+      activeRep.id,
+      activeRep.side,
+      srsStore,
+      drillMode === 'single' ? 'smart' : drillMode
+    );
+    startLine(next, activeRep.side);
+  }, [activeRep, starredLines, setRepSelection, srsStore, drillMode, startLine]);
+
   const selectOnlyChapter = useCallback(
     (chapterLines: OpeningLine[]) => {
       if (!activeRep || chapterLines.length === 0) return;
@@ -853,6 +913,7 @@ export default function App() {
       exportedAt: new Date().toISOString(),
       repertoires,
       srsStore,
+      starredLines,
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: 'application/json',
@@ -878,6 +939,9 @@ export default function App() {
         }
         if (data.srsStore && typeof data.srsStore === 'object') {
           setSrsStore(data.srsStore);
+        }
+        if (data.starredLines && typeof data.starredLines === 'object') {
+          setStarredLines(data.starredLines);
         }
       } catch {
         alert('Could not read backup file. Make sure it is a valid JSON export.');
@@ -1210,6 +1274,22 @@ export default function App() {
                 </div>
                 {currentLine && (
                   <p className="current-line-label">
+                    <button
+                      type="button"
+                      className={`star-btn ${starredLines[currentLine.id] ? 'starred' : ''}`}
+                      onClick={() => toggleStarLine(currentLine.id)}
+                      title={
+                        starredLines[currentLine.id]
+                          ? 'Unstar current line'
+                          : 'Star current line as important'
+                      }
+                      aria-label="Star current line"
+                    >
+                      <Star
+                        size={14}
+                        fill={starredLines[currentLine.id] ? 'currentColor' : 'none'}
+                      />
+                    </button>
                     <BookOpen size={13} /> {currentLine.name}
                     {activePool.length > 0 &&
                       activePool.length < activeRep.lines.length && (
@@ -1541,18 +1621,41 @@ export default function App() {
                   >
                     None
                   </button>
+                  {starredCountInRep > 0 && (
+                    <>
+                      <span className="muted small">·</span>
+                      <button
+                        type="button"
+                        className="text-btn text-btn-star"
+                        onClick={selectStarredLines}
+                        title="Drill only starred lines"
+                      >
+                        ★ {starredCountInRep}
+                      </button>
+                    </>
+                  )}
                 </div>
               </div>
 
-              <div className="line-search-wrap">
-                <Search size={13} className="line-search-icon" />
-                <input
-                  type="text"
-                  className="line-search-input"
-                  placeholder="Filter chapters or moves..."
-                  value={lineSearch}
-                  onChange={(e) => setLineSearch(e.target.value)}
-                />
+              <div className="line-search-row">
+                <div className="line-search-wrap">
+                  <Search size={13} className="line-search-icon" />
+                  <input
+                    type="text"
+                    className="line-search-input"
+                    placeholder="Filter chapters or moves..."
+                    value={lineSearch}
+                    onChange={(e) => setLineSearch(e.target.value)}
+                  />
+                </div>
+                <button
+                  type="button"
+                  className={`star-filter-btn ${showStarredOnly ? 'active' : ''}`}
+                  onClick={() => setShowStarredOnly((s) => !s)}
+                  title={showStarredOnly ? 'Show all lines' : 'Filter to starred lines only'}
+                >
+                  <Star size={13} fill={showStarredOnly ? 'currentColor' : 'none'} />
+                </button>
               </div>
 
               <div className="lines-list">
@@ -1644,6 +1747,22 @@ export default function App() {
                                   onChange={() => toggleLineSelection(line.id)}
                                   title="Include this line in drill pool"
                                 />
+                                <button
+                                  type="button"
+                                  className={`star-btn ${starredLines[line.id] ? 'starred' : ''}`}
+                                  onClick={() => toggleStarLine(line.id)}
+                                  title={
+                                    starredLines[line.id]
+                                      ? 'Unstar line'
+                                      : 'Star line as important'
+                                  }
+                                  aria-label="Star line"
+                                >
+                                  <Star
+                                    size={13}
+                                    fill={starredLines[line.id] ? 'currentColor' : 'none'}
+                                  />
+                                </button>
                                 <button
                                   type="button"
                                   className="line-item-main"
